@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AC ZOMBIE SURVIVAL</title>
+
+<!-- PWA: installable standalone app -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="background-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- iOS standalone app support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="AC Zombie">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Icons -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="shortcut icon" href="favicon.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ============ MAIN MENU ============ -->
+  <div id="mainMenu" class="screen">
+    <canvas id="menuBgCanvas"></canvas>
+    <div class="menu-content">
+      <div class="ac-logo-big">AC</div>
+      <h1 class="game-title">ZOMBIE SURVIVAL</h1>
+      <div class="best-score">BEST SCORE: <span id="bestScoreVal">0</span></div>
+      <div class="best-score">XP BANKED: <span id="bankedXpVal">0</span></div>
+      <div class="menu-buttons">
+        <button id="btnContinue" class="pixel-btn hidden">CONTINUE</button>
+        <button id="btnPlay" class="pixel-btn">PLAY</button>
+        <button id="btnSkillTree" class="pixel-btn">SKILL TREE</button>
+        <button id="btnShop" class="pixel-btn">SHOP</button>
+        <button id="btnHowTo" class="pixel-btn">HOW TO PLAY</button>
+        <button id="btnSettings" class="pixel-btn">SETTINGS</button>
+      </div>
+      <div class="menu-footer">SURVIVE THE HORDE &middot; EARN XP &middot; BUY WEAPONS</div>
+    </div>
+
+    <!-- ============ SOCIAL / SUPPORT PANEL ============ -->
+    <div class="social-panel">
+      <div class="social-title">Subscribe to my channel</div>
+      <a class="social-link" href="https://www.youtube.com/@A_cipher1" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon social-yt">&#9654;</span> YouTube
+      </a>
+      <a class="social-link" href="https://www.instagram.com/a_cipher1?igsh=MWVybDkxdG1vZnFocA==" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon social-ig"></span> Instagram
+      </a>
+      <a class="social-link" href="https://www.aparat.com/Amir_cipher" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon social-ap"></span> Aparat
+      </a>
+      <a class="social-link" href="https://rubika.ir/Acipher1" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon social-rb"></span> Rubika
+      </a>
+
+      <div class="social-title support-title">Support the game Developer</div>
+      <a class="social-link support-link" href="https://reymit.ir/a_cipher2" target="_blank" rel="noopener noreferrer">
+        <span class="social-icon social-money">&#128176;</span> Donate
+      </a>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <div id="howToScreen" class="screen hidden">
+    <div class="panel">
+      <h2>HOW TO PLAY</h2>
+      <div class="howto-grid">
+        <div class="howto-col">
+          <h3>PC CONTROLS</h3>
+          <p><b>W A S D</b> — Move</p>
+          <p><b>MOUSE</b> — Aim</p>
+          <p><b>LEFT CLICK</b> — Shoot</p>
+          <p><b>R</b> — Reload</p>
+          <p><b>1 2 3 4 5</b> / <b>SCROLL</b> — Switch Weapon</p>
+          <p><b>E</b> — Special Ability</p>
+          <p><b>SPACE</b> — Dodge Roll</p>
+          <p><b>ESC</b> — Pause</p>
+        </div>
+        <div class="howto-col">
+          <h3>MOBILE CONTROLS</h3>
+          <p>Left joystick — Move</p>
+          <p>Right button — Shoot</p>
+          <p>RELOAD button — Reload</p>
+          <p>WEAPON button — Switch Weapon</p>
+          <p>ABILITY button — Special</p>
+        </div>
+      </div>
+      <div class="howto-goal">
+        <h3>OBJECTIVE</h3>
+        <p>Survive against endless waves of zombies until the timer runs out. Kill zombies for XP, level up, choose upgrades and weapons, and defeat the Bosses. Bank XP after each run to buy permanent weapons in the SHOP.</p>
+      </div>
+      <button id="btnHowToBack" class="pixel-btn">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ SHOP ============ -->
+  <div id="shopScreen" class="screen hidden">
+    <div class="panel shop-panel">
+      <h2>WEAPON SHOP</h2>
+      <div class="shop-balance">XP BANKED: <span id="shopBalance">0</span></div>
+      <div class="shop-hint">Buy weapons permanently with the XP you bank at the end of each run. Owned weapons are equipped automatically at the start of every game.</div>
+      <div id="shopGrid" class="shop-grid"></div>
+
+      <h2 class="shop-subheading">ARMOR &amp; PROTECTIVE GEAR</h2>
+      <div class="shop-balance">XP BANKED: <span id="armorBalance">0</span></div>
+      <div class="shop-hint">Permanent armor reduces incoming damage. Equip one set — it carries into every run.</div>
+      <div id="armorGrid" class="shop-grid"></div>
+
+      <h2 class="shop-subheading">SPECIAL ABILITIES</h2>
+      <div class="shop-balance">XP BANKED: <span id="abilityBalance">0</span></div>
+      <div class="shop-hint">Equip one special ability. Activate with <b>E</b> in-game — shows above your ammo counter. Short burst, long recharge.</div>
+      <div id="abilityGrid" class="shop-grid"></div>
+
+      <h2 class="shop-subheading">VITALITY &mdash; MAX HP</h2>
+      <div class="shop-balance">XP BANKED: <span id="hpBalance">0</span></div>
+      <div class="shop-hint">Permanently raise your max HP, +10 at a time, up to +100. Prices rise steeply with every purchase.</div>
+      <div class="hp-shop-box" id="hpShopBox">
+        <div class="hp-current">CURRENT MAX HP: <span id="hpCurrentVal">100</span></div>
+        <div class="hp-next" id="hpNextInfo">+10 MAX HP — 100000 XP</div>
+        <button id="btnBuyHp" class="pixel-btn small">BUY +10 MAX HP</button>
+      </div>
+
+      <h2 class="shop-subheading">CHARACTER SKINS</h2>
+      <div class="shop-balance">XP BANKED: <span id="skinBalance">0</span></div>
+      <div class="shop-hint">Buy a color and equip it — your character's outfit trim changes everywhere in-game.</div>
+      <div id="skinGrid" class="shop-grid skin-grid"></div>
+
+      <button id="btnShopBack" class="pixel-btn">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ SKILL TREE ============ -->
+  <div id="skillTreeScreen" class="screen hidden">
+    <div class="panel shop-panel">
+      <h2>SKILL TREE</h2>
+      <div class="shop-balance">XP BANKED: <span id="skillBalance">0</span></div>
+      <div class="shop-hint">Spend banked XP on permanent passive upgrades. These stack with weapons, armor and in-run level-up choices, and apply to every future run forever.</div>
+      <div id="skillGrid" class="shop-grid skill-grid"></div>
+      <button id="btnSkillTreeBack" class="pixel-btn">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div id="settingsScreen" class="screen hidden">
+    <div class="panel">
+      <h2>SETTINGS</h2>
+      <div class="settings-row">
+        <label for="volumeSlider">SFX VOLUME</label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="60">
+      </div>
+      <div class="settings-row">
+        <label for="shakeToggle">SCREEN SHAKE</label>
+        <input type="checkbox" id="shakeToggle" checked>
+      </div>
+      <div class="settings-row">
+        <label for="difficultySlider">DIFFICULTY <span id="difficultyVal">100%</span></label>
+        <input type="range" id="difficultySlider" min="50" max="200" step="10" value="100">
+      </div>
+      <div class="settings-row">
+        <label for="durationSlider">SURVIVAL TIME <span id="durationVal">10:00</span></label>
+        <input type="range" id="durationSlider" min="180" max="1200" step="60" value="600">
+      </div>
+      <div class="settings-row">
+        <label for="graphicsSlider">GRAPHICS QUALITY <span id="graphicsVal">HIGH</span></label>
+        <input type="range" id="graphicsSlider" min="0" max="2" step="1" value="2">
+      </div>
+      <div class="settings-row">
+        <label for="mapSelect">MAP</label>
+        <select id="mapSelect" class="map-select">
+          <option value="default">DEFAULT — INDUSTRIAL WASTELAND</option>
+          <option value="beach">COASTAL SHORE</option>
+          <option value="city">CITY RUINS</option>
+          <option value="forest">DARK FOREST</option>
+          <option value="space">DERELICT STATION</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <button id="btnResetSave" class="pixel-btn small">RESET SAVE DATA</button>
+      </div>
+      <button id="btnSettingsBack" class="pixel-btn">BACK</button>
+    </div>
+  </div>
+
+  <!-- ============ HUD (in-game) ============ -->
+
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hud-bar-label"><span id="hpText">100 / 100</span></div>
+      <div class="hud-bar hp-bar"><div id="hpFill" class="hud-bar-fill"></div></div>
+      <div class="hud-bar-label small" id="levelText">LEVEL 1</div>
+      <div class="hud-bar armor-bar"><div id="armorFill" class="hud-bar-fill"></div></div>
+    </div>
+
+    <div class="hud-top-center">
+      <div id="waveText">WAVE 1</div>
+      <div id="timeText">00:00</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div id="zombieCountText">ZOMBIES: 0</div>
+      <div id="scoreText">SCORE: 0</div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div class="xp-bar-wrap">
+        <div class="hud-bar xp-bar"><div id="xpFill" class="hud-bar-fill"></div></div>
+        <div id="xpText" class="xp-text">XP 0 / 200</div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div id="abilityBox" class="ability-box">
+        <div id="abilityIconName">ADRENALINE RUSH</div>
+        <div id="abilityStatus">READY (E)</div>
+      </div>
+      <div id="dodgeStatus" class="dodge-status">DODGE READY (SPACE)</div>
+      <div id="weaponName">PISTOL</div>
+      <div id="ammoText">12 / 12</div>
+      <div id="weaponSlots"></div>
+    </div>
+
+    <div id="bossBarWrap" class="hidden">
+      <div id="bossName">BOSS</div>
+      <div class="boss-bar"><div id="bossFill" class="hud-bar-fill"></div></div>
+    </div>
+
+    <div id="hitmarker" class="hidden">&times;</div>
+    <div id="waveBanner" class="hidden"></div>
+    <div id="bossWarnFlash" class="hidden"></div>
+    <div id="bossWarning" class="hidden"></div>
+  </div>
+
+  <!-- ============ START-OF-GAME FX ============ -->
+  <div id="startFx" class="hidden">
+    <div class="start-fx-text">SURVIVE</div>
+  </div>
+
+  <!-- ============ GTA-STYLE WASTED FX (shown on death) ============ -->
+  <div id="wastedScreen" class="hidden">
+    <div class="wasted-text">WASTED</div>
+  </div>
+
+  <!-- ============ LEVEL UP ============ -->
+  <div id="levelUpScreen" class="screen hidden">
+    <div class="levelup-content">
+      <h1 class="levelup-title">LEVEL UP!</h1>
+      <div id="levelupSubtitle">CHOOSE ONE UPGRADE</div>
+      <div id="upgradeChoices" class="choices-row"></div>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pauseScreen" class="screen hidden">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <div class="menu-buttons">
+        <button id="btnResume" class="pixel-btn">RESUME</button>
+        <button id="btnSaveGame" class="pixel-btn">SAVE GAME</button>
+        <button id="btnRestart" class="pixel-btn">RESTART</button>
+        <button id="btnMainMenu" class="pixel-btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME OVER ============ -->
+  <div id="gameOverScreen" class="screen hidden">
+    <div class="panel">
+      <h2 class="red-text">GAME OVER</h2>
+      <div class="stats-list" id="gameOverStats"></div>
+      <div class="menu-buttons">
+        <button id="btnRestartGO" class="pixel-btn">RESTART</button>
+        <button id="btnMainMenuGO" class="pixel-btn">MAIN MENU</button>
+      </div>
+
+      <div class="social-panel-inline">
+        <div class="social-title">Subscribe to my channel</div>
+        <div class="social-links-grid">
+          <a class="social-link" href="https://www.youtube.com/@A_cipher1" target="_blank" rel="noopener noreferrer"><span class="social-icon social-yt">&#9654;</span> YouTube</a>
+          <a class="social-link" href="https://www.instagram.com/a_cipher1?igsh=MWVybDkxdG1vZnFocA==" target="_blank" rel="noopener noreferrer"><span class="social-icon social-ig"></span> Instagram</a>
+          <a class="social-link" href="https://www.aparat.com/Amir_cipher" target="_blank" rel="noopener noreferrer"><span class="social-icon social-ap"></span> Aparat</a>
+          <a class="social-link" href="https://rubika.ir/Acipher1" target="_blank" rel="noopener noreferrer"><span class="social-icon social-rb"></span> Rubika</a>
+        </div>
+        <div class="social-title support-title">Support the game Developer</div>
+        <a class="social-link support-link" href="https://reymit.ir/a_cipher2" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon social-money">&#128176;</span> Donate
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VICTORY ============ -->
+  <div id="victoryScreen" class="screen hidden">
+    <div class="panel">
+      <h2 class="yellow-text">SURVIVED!</h2>
+      <div class="stats-list" id="victoryStats"></div>
+      <div class="menu-buttons">
+        <button id="btnRestartV" class="pixel-btn">RESTART</button>
+        <button id="btnMainMenuV" class="pixel-btn">MAIN MENU</button>
+      </div>
+
+      <div class="social-panel-inline">
+        <div class="social-title">Subscribe to my channel</div>
+        <div class="social-links-grid">
+          <a class="social-link" href="https://www.youtube.com/@A_cipher1" target="_blank" rel="noopener noreferrer"><span class="social-icon social-yt">&#9654;</span> YouTube</a>
+          <a class="social-link" href="https://www.instagram.com/a_cipher1?igsh=MWVybDkxdG1vZnFocA==" target="_blank" rel="noopener noreferrer"><span class="social-icon social-ig"></span> Instagram</a>
+          <a class="social-link" href="https://www.aparat.com/Amir_cipher" target="_blank" rel="noopener noreferrer"><span class="social-icon social-ap"></span> Aparat</a>
+          <a class="social-link" href="https://rubika.ir/Acipher1" target="_blank" rel="noopener noreferrer"><span class="social-icon social-rb"></span> Rubika</a>
+        </div>
+        <div class="social-title support-title">Support the game Developer</div>
+        <a class="social-link support-link" href="https://reymit.ir/a_cipher2" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon social-money">&#128176;</span> Donate
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MOBILE CONTROLS ============ -->
+  <div id="mobileControls" class="hidden">
+    <div id="joystickZone">
+      <div id="joystickBase">
+        <div id="joystickStick"></div>
+      </div>
+    </div>
+    <div id="rightControls">
+      <button id="btnAbility" class="round-btn small-round">ABL</button>
+      <button id="btnReloadMobile" class="round-btn small-round">RLD</button>
+      <button id="btnSwitchWeapon" class="round-btn small-round">WPN</button>
+      <button id="btnShoot" class="round-btn shoot-round">FIRE</button>
+    </div>
+  </div>
+
+  <div id="pauseBtnMobile" class="hidden">II</div>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
